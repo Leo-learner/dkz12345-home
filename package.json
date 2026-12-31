@@ -1,0 +1,27 @@
+{
+  "name": "dkz12345-home-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified AI portal backend for dkz12345.com (dkz-auth SSO, multi-provider LLM router, dkz-hub MCP tool orchestrator, ClawDrop file relay)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

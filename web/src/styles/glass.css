@@ -1,0 +1,78 @@
+/* 柔光画布固定层 */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg-canvas-base);
+  background-image:
+    radial-gradient(60% 55% at 12% 18%, var(--bg-glow-blue), transparent 70%),
+    radial-gradient(55% 50% at 88% 16%, var(--bg-glow-lavender), transparent 68%),
+    radial-gradient(65% 55% at 15% 88%, var(--bg-glow-lavender), transparent 72%),
+    radial-gradient(60% 55% at 85% 84%, var(--bg-glow-blue), transparent 70%),
+    radial-gradient(50% 45% at 50% 45%, var(--bg-glow-ivory), transparent 75%);
+}
+
+/* 三档毛玻璃核心材质：严禁在内部子元素嵌套 backdrop-filter */
+.glass-l1 {
+  background: var(--glass-bg-pill);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid var(--border-pill);
+}
+
+.glass-l2 {
+  background: var(--glass-bg-card);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border-glass-outer);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-bar {
+  background: var(--glass-bg-bar);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--border-glass-outer);
+  box-shadow: var(--shadow-bar);
+}
+
+.glass-dock {
+  background: var(--glass-bg-dock);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-dock);
+}
+
+.glass-popover {
+  background: var(--glass-bg-popover);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-popover);
+}
+
+.glass-card-amber {
+  background: var(--glass-bg-amber);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border-amber);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-card-danger {
+  background: var(--glass-bg-danger);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border-danger);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-card-success {
+  background: var(--glass-bg-success);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border-success);
+  box-shadow: var(--shadow-card);
+}

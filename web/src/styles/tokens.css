@@ -1,0 +1,160 @@
+:root,
+[data-theme='light'] {
+  /* === 画布与背景氛围 === */
+  --bg-canvas-base: #f6f8fc;
+  --bg-glow-blue: rgba(196, 221, 255, 0.55);
+  --bg-glow-lavender: rgba(226, 212, 255, 0.48);
+  --bg-glow-ivory: rgba(255, 255, 255, 0.85);
+
+  /* === 毛玻璃材质表面 === */
+  --glass-bg-bar: rgba(255, 255, 255, 0.72);
+  --glass-bg-card: rgba(255, 255, 255, 0.78);
+  --glass-bg-dock: rgba(255, 255, 255, 0.84);
+  --glass-bg-pill: rgba(255, 255, 255, 0.68);
+  --glass-bg-pill-hover: rgba(255, 255, 255, 0.94);
+  --glass-bg-user-bubble: rgba(235, 243, 255, 0.84);
+  --glass-bg-popover: rgba(255, 255, 255, 0.92);
+  --glass-bg-inner: rgba(255, 255, 255, 0.62);
+  --glass-bg-inner-hover: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(15, 23, 42, 0.03);
+
+  /* === 语义毛玻璃表面（卡片状态） === */
+  --glass-bg-amber: rgba(255, 247, 235, 0.84);
+  --glass-border-amber: rgba(245, 158, 11, 0.24);
+  --glass-bg-danger: rgba(254, 242, 242, 0.86);
+  --glass-border-danger: rgba(239, 68, 68, 0.26);
+  --glass-bg-success: rgba(236, 253, 245, 0.84);
+  --glass-border-success: rgba(16, 185, 129, 0.24);
+
+  /* === 描边与分割线 === */
+  --border-glass-highlight: rgba(255, 255, 255, 0.9);
+  --border-glass-outer: rgba(15, 23, 42, 0.07);
+  --border-pill: rgba(15, 23, 42, 0.09);
+  --border-divider: rgba(15, 23, 42, 0.06);
+  --border-focus: rgba(91, 112, 245, 0.45);
+
+  /* === 文本色 === */
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
+  --text-on-accent: #ffffff;
+
+  /* === 品牌强调色（Periwinkle Indigo） === */
+  --accent-primary: #5b70f5;
+  --accent-primary-hover: #4a5fe8;
+  --accent-primary-active: #3d52d5;
+  --accent-gradient: linear-gradient(135deg, #687cfa 0%, #5267f2 100%);
+  --accent-soft-bg: rgba(91, 112, 245, 0.1);
+  --accent-link: #4b63eb;
+
+  /* === 语义状态色 === */
+  --status-success: #10b981;
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-text: #047857;
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgba(245, 158, 11, 0.16);
+  --status-warning-text: #b45309;
+  --status-danger: #ef4444;
+  --status-danger-hover: #dc2626;
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+  --status-danger-text: #b91c1c;
+  --status-info: #3b82f6;
+  --status-info-bg: rgba(59, 130, 246, 0.12);
+  --status-info-text: #1d4ed8;
+
+  /* === 文件类型图标徽章色 === */
+  --file-pdf-bg: #f26b6b;
+  --file-doc-bg: #5b8af5;
+  --file-code-bg: #8896ab;
+  --file-image-bg: #8b7cf6;
+  --file-archive-bg: #e5993e;
+  --file-default-bg: #64748b;
+
+  /* === 字体栈 === */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* === 间距 === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* === 圆角 === */
+  --radius-pill: 9999px;
+  --radius-dock-multi: 24px;
+  --radius-card: 20px;
+  --radius-bubble: 20px;
+  --radius-icon-badge: 10px;
+  --radius-inner: 12px;
+
+  /* === 阴影 === */
+  --shadow-bar:
+    0 1px 0 0 var(--border-glass-highlight) inset,
+    0 4px 20px -4px rgba(15, 23, 42, 0.06),
+    0 1px 3px 0 rgba(15, 23, 42, 0.04);
+  --shadow-card:
+    0 1px 0 0 var(--border-glass-highlight) inset,
+    0 10px 30px -10px rgba(30, 41, 59, 0.08),
+    0 2px 6px -1px rgba(30, 41, 59, 0.04);
+  --shadow-dock:
+    0 1px 0 0 var(--border-glass-highlight) inset,
+    0 12px 36px -8px rgba(30, 41, 59, 0.11),
+    0 2px 8px -2px rgba(30, 41, 59, 0.05);
+  --shadow-popover:
+    0 1px 0 0 var(--border-glass-highlight) inset,
+    0 16px 40px -8px rgba(15, 23, 42, 0.14),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-accent-btn:
+    0 4px 14px -2px rgba(91, 112, 245, 0.42),
+    0 1px 2px 0 rgba(91, 112, 245, 0.2);
+  --shadow-danger-btn:
+    0 4px 14px -2px rgba(239, 68, 68, 0.36),
+    0 1px 2px 0 rgba(239, 68, 68, 0.18);
+
+  /* === 缓动 === */
+  --ease-micro: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-popover: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 预留暗色主题变量表（P2 扩展入口） */
+[data-theme='dark'] {
+  --bg-canvas-base: #0b0f19;
+  --bg-glow-blue: rgba(56, 107, 214, 0.22);
+  --bg-glow-lavender: rgba(124, 92, 224, 0.2);
+  --bg-glow-ivory: rgba(30, 41, 59, 0.32);
+  --glass-bg-bar: rgba(22, 28, 42, 0.76);
+  --glass-bg-card: rgba(22, 28, 42, 0.8);
+  --glass-bg-dock: rgba(22, 28, 42, 0.86);
+  --glass-bg-pill: rgba(30, 38, 56, 0.72);
+  --glass-bg-pill-hover: rgba(40, 50, 74, 0.9);
+  --glass-bg-user-bubble: rgba(42, 58, 96, 0.76);
+  --glass-bg-popover: rgba(22, 28, 42, 0.94);
+  --glass-bg-inner: rgba(30, 38, 56, 0.6);
+  --glass-bg-inner-hover: rgba(40, 50, 74, 0.85);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.04);
+  --border-glass-highlight: rgba(255, 255, 255, 0.1);
+  --border-glass-outer: rgba(255, 255, 255, 0.09);
+  --border-pill: rgba(255, 255, 255, 0.12);
+  --border-divider: rgba(255, 255, 255, 0.08);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-disabled: #64748b;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-theme='light'] {
+    --glass-bg-bar: rgba(255, 255, 255, 0.94);
+    --glass-bg-card: rgba(255, 255, 255, 0.96);
+    --glass-bg-dock: rgba(255, 255, 255, 0.98);
+    --glass-bg-popover: #ffffff;
+  }
+}
