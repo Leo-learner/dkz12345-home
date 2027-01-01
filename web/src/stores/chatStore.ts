@@ -29,6 +29,10 @@ import { useToastStore } from './toastStore';
 
 const MODEL_STORAGE_KEY = 'dkz_selected_model_key';
 
+function isMobileVariant(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.variant === 'mobile';
+}
+
 export interface ToolExecutionEntry {
   callId: string;
   toolName: string;
@@ -591,7 +595,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         await streamChatMessage(
           {
             content,
-            modelKey: state.selectedModelKey || undefined,
+            modelKey: isMobileVariant() ? undefined : state.selectedModelKey || undefined,
             attachments: attachmentIds.length > 0 ? attachmentIds : undefined,
           },
           handlers,
@@ -695,7 +699,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         await streamChatMessage(
           {
             content,
-            modelKey: get().selectedModelKey || undefined,
+            modelKey: isMobileVariant() ? undefined : get().selectedModelKey || undefined,
             attachments: attachmentIds && attachmentIds.length > 0 ? attachmentIds : undefined,
           },
           handlers,

@@ -1,66 +1,46 @@
 import {
   AlertTriangle,
   ArrowUp,
-  Check,
-  ChevronDown,
+  Camera,
+  FileText,
+  Image,
   Loader2,
   Paperclip,
   Plus,
   Square,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChatStore } from '../stores/chatStore';
-import type { PublicModelOption, ShortcutItem } from '../types/contract';
 import { formatBytes } from '../utils/format';
-
-const PRIMARY_MOBILE_SHORTCUT_IDS = [
-  'clawdrop-list-files',
-  'clawdrop-upload',
-  'hub-status',
-  'plos-today',
-];
-
-const MOBILE_SHORTCUT_LABELS: Record<string, string> = {
-  'clawdrop-list-files': '列出文件',
-  'clawdrop-upload': '上传文件',
-  'hub-status': '全站状态',
-  'plos-today': '今日计划',
-};
 
 export function MobileComposerDock({
   draft,
   setDraft,
   textareaRef,
-  onNavigateAdmin,
   onScrollToPendingConfirm,
 }: {
   draft: string;
   setDraft: (v: string) => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  onNavigateAdmin: () => void;
   onScrollToPendingConfirm: () => void;
 }) {
   const isStreaming = useChatStore((s) => s.isStreaming);
   const pendingConfirmations = useChatStore((s) => s.pendingConfirmations);
   const composerAttachments = useChatStore((s) => s.composerAttachments);
-  const shortcuts = useChatStore((s) => s.shortcuts);
-  const runningShortcutId = useChatStore((s) => s.runningShortcutId);
-  const models = useChatStore((s) => s.models);
-  const hasEnabledProvider = useChatStore((s) => s.hasEnabledProvider);
-  const selectedModelKey = useChatStore((s) => s.selectedModelKey);
 
-  const setSelectedModelKey = useChatStore((s) => s.setSelectedModelKey);
   const sendMessage = useChatStore((s) => s.sendMessage);
   const stopStreaming = useChatStore((s) => s.stopStreaming);
-  const runShortcut = useChatStore((s) => s.runShortcut);
   const stageFile = useChatStore((s) => s.stageFile);
   const removeStagedAttachment = useChatStore((s) => s.removeStagedAttachment);
 
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const albumInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const plusWrapRef = useRef<HTMLDivElement>(null);
+
   const [isComposing, setIsComposing] = useState(false);
-  const [modelSheetOpen, setModelSheetOpen] = useState(false);
-  const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
 
   // Auto-resize textarea (1..5 lines on mobile)
   useEffect(() => {
@@ -72,46 +52,40 @@ export function MobileComposerDock({
   }, [draft, textareaRef]);
 
   useEffect(() => {
-    if (!modelSheetOpen && !shortcutsSheetOpen) return;
+    if (!plusOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setModelSheetOpen(false);
-        setShortcutsSheetOpen(false);
+        setPlusOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (plusWrapRef.current && target && !plusWrapRef.current.contains(target)) {
+        setPlusOpen(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [modelSheetOpen, shortcutsSheetOpen]);
-
-  const primaryShortcuts = useMemo(() => {
-    const byId = new Map(shortcuts.map((s) => [s.id, s]));
-    const ordered: ShortcutItem[] = [];
-    for (const id of PRIMARY_MOBILE_SHORTCUT_IDS) {
-      const found = byId.get(id);
-      if (found) ordered.push(found);
-    }
-    return ordered.length > 0 ? ordered : shortcuts.slice(0, 4);
-  }, [shortcuts]);
-
-  const groupedModels = useMemo(() => {
-    const map = new Map<string, PublicModelOption[]>();
-    for (const m of models) {
-      const list = map.get(m.providerLabel) || [];
-      list.push(m);
-      map.set(m.providerLabel, list);
-    }
-    return [...map.entries()];
-  }, [models]);
-
-  const selectedModel = useMemo(
-    () => models.find((m) => m.key === selectedModelKey) || models[0] || null,
-    [models, selectedModelKey],
-  );
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+    };
+  }, [plusOpen]);
 
   const hasPendingConfirm = pendingConfirmations.length > 0;
   const hasUploadingAttachment = composerAttachments.some((a) => a.status === 'uploading');
   const canSend = Boolean(draft.trim()) && !isStreaming && !hasUploadingAttachment;
-  const shortcutDisabled = Boolean(runningShortcutId) || isStreaming;
+
+  const handleFilesSelected = (fileList: FileList | null) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+    setPlusOpen(false);
+    for (const f of files) {
+      void stageFile(f);
+    }
+  };
 
   const handleSubmit = () => {
     if (isStreaming) {
@@ -123,143 +97,149 @@ export function MobileComposerDock({
       return;
     }
     if (!canSend) return;
+    setPlusOpen(false);
     const text = draft;
     setDraft('');
     void sendMessage(text);
   };
 
   return (
-    <>
-      <div className="m-dock">
-        {hasPendingConfirm && (
-          <div className="m-lock-banner anim-enter" role="status">
-            <span className="m-lock-banner-text">
-              <AlertTriangle size={14} strokeWidth={2} />
-              <span>有 {pendingConfirmations.length} 项写操作待确认</span>
-            </span>
-            <button
-              type="button"
-              className="card-action-pill"
-              style={{ height: 28, fontSize: 12 }}
-              onClick={onScrollToPendingConfirm}
-            >
-              定位卡片
-            </button>
-          </div>
-        )}
-
-        {/* Row 1: Horizontally scrollable shortcut chips */}
-        {shortcuts.length > 0 && (
-          <div className="m-shortcut-strip" role="toolbar" aria-label="快捷指令">
-            {primaryShortcuts.map((sc) => {
-              const isRunning = runningShortcutId === sc.id;
-              return (
-                <button
-                  key={sc.id}
-                  type="button"
-                  className="m-shortcut-pill"
-                  disabled={shortcutDisabled}
-                  onClick={() => void runShortcut(sc)}
-                >
-                  {isRunning && <Loader2 size={12.5} className="anim-spin" />}
-                  <span>{MOBILE_SHORTCUT_LABELS[sc.id] || sc.label}</span>
-                </button>
-              );
-            })}
-
-            {shortcuts.length > primaryShortcuts.length && (
-              <button
-                type="button"
-                className="m-shortcut-pill"
-                aria-haspopup="dialog"
-                aria-expanded={shortcutsSheetOpen}
-                disabled={shortcutDisabled}
-                onClick={() => setShortcutsSheetOpen(true)}
-              >
-                <span>更多</span>
-                <ChevronDown size={13} strokeWidth={2} />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Row 2: Model selector pill (cleanly above input, matching mockup 06) */}
-        <div className="m-meta-row">
-          {!hasEnabledProvider || models.length === 0 ? (
-            <button
-              type="button"
-              className="m-model-pill is-empty"
-              onClick={onNavigateAdmin}
-            >
-              <AlertTriangle size={13} strokeWidth={2} />
-              <span>未配置模型 · 去后台</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="m-model-pill"
-              aria-haspopup="dialog"
-              aria-expanded={modelSheetOpen}
-              aria-label="选择对话模型"
-              onClick={() => setModelSheetOpen(true)}
-            >
-              <span className="m-model-pill-text">{selectedModel?.label || '选择模型'}</span>
-              <ChevronDown size={13.5} strokeWidth={2} />
-            </button>
-          )}
-        </div>
-
-        {/* Staged file chips (if any) */}
-        {composerAttachments.length > 0 && (
-          <div className="m-staged-row">
-            {composerAttachments.map((att) => (
-              <span key={att.localId} className="staged-chip">
-                {att.status === 'uploading' ? (
-                  <Loader2 size={12} className="anim-spin" color="var(--accent-primary)" />
-                ) : (
-                  <Paperclip size={12} color="var(--accent-primary)" />
-                )}
-                <span className="staged-chip-name">{att.name}</span>
-                <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
-                  {att.status === 'uploading' ? `${att.progress}%` : formatBytes(att.size)}
-                </span>
-                <button
-                  type="button"
-                  className="staged-chip-remove"
-                  aria-label={`移除附件 ${att.name}`}
-                  onClick={() => removeStagedAttachment(att.localId)}
-                >
-                  <X size={11} />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Row 3: Rounded pill input bar */}
-        <div className="m-input-pill">
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            style={{ display: 'none' }}
-            onChange={(e) => {
-              const files = Array.from(e.target.files || []);
-              for (const f of files) {
-                void stageFile(f);
-              }
-              e.target.value = '';
-            }}
-          />
-
+    <div className="m-dock">
+      {hasPendingConfirm && (
+        <div className="m-lock-banner anim-enter" role="status">
+          <span className="m-lock-banner-text">
+            <AlertTriangle size={14} strokeWidth={2} />
+            <span>有 {pendingConfirmations.length} 项写操作待确认</span>
+          </span>
           <button
             type="button"
-            className="m-plus-btn"
-            aria-label="添加附件"
-            disabled={isStreaming}
-            onClick={() => fileInputRef.current?.click()}
+            className="card-action-pill"
+            style={{ height: 28, fontSize: 12, flexShrink: 0 }}
+            onClick={onScrollToPendingConfirm}
           >
-            <Plus size={20} strokeWidth={2} />
+            定位卡片
+          </button>
+        </div>
+      )}
+
+      {composerAttachments.length > 0 && (
+        <div className="m-staged-row">
+          {composerAttachments.map((att) => (
+            <span key={att.localId} className="staged-chip">
+              {att.status === 'uploading' ? (
+                <Loader2 size={12} className="anim-spin" color="var(--accent-primary)" />
+              ) : (
+                <Paperclip size={12} color="var(--accent-primary)" />
+              )}
+              <span className="staged-chip-name">{att.name}</span>
+              <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
+                {att.status === 'uploading' ? `${att.progress}%` : formatBytes(att.size)}
+              </span>
+              <button
+                type="button"
+                className="staged-chip-remove"
+                aria-label={`移除附件 ${att.name}`}
+                onClick={() => removeStagedAttachment(att.localId)}
+              >
+                <X size={11} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Hidden file inputs for 拍照 / 相册 / 文件 (all stage as conversation attachments) */}
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          handleFilesSelected(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={albumInputRef}
+        type="file"
+        accept="image/*,video/*"
+        multiple
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          handleFilesSelected(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          handleFilesSelected(e.target.files);
+          e.target.value = '';
+        }}
+      />
+
+      {/* Floating Pill Input Capsule */}
+      <div className="m-input-capsule-wrap" ref={plusWrapRef}>
+        {plusOpen && (
+          <div
+            className="m-plus-popover glass-popover anim-popover"
+            role="menu"
+            aria-label="添加附件"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              className="m-plus-popover-item"
+              onClick={() => {
+                setPlusOpen(false);
+                cameraInputRef.current?.click();
+              }}
+            >
+              <Camera size={18} strokeWidth={1.85} />
+              <span>拍照</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="m-plus-popover-item"
+              onClick={() => {
+                setPlusOpen(false);
+                albumInputRef.current?.click();
+              }}
+            >
+              <Image size={18} strokeWidth={1.85} />
+              <span>相册</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="m-plus-popover-item"
+              onClick={() => {
+                setPlusOpen(false);
+                fileInputRef.current?.click();
+              }}
+            >
+              <FileText size={18} strokeWidth={1.85} />
+              <span>文件</span>
+            </button>
+          </div>
+        )}
+
+        <div className="m-input-pill glass-dock">
+          <button
+            type="button"
+            className={`m-plus-btn${plusOpen ? ' is-open' : ''}`}
+            aria-label={plusOpen ? '关闭附件菜单' : '添加附件'}
+            aria-haspopup="menu"
+            aria-expanded={plusOpen}
+            disabled={isStreaming}
+            onClick={() => setPlusOpen((v) => !v)}
+          >
+            {plusOpen ? <X size={18} strokeWidth={2.2} /> : <Plus size={19} strokeWidth={2.1} />}
           </button>
 
           <textarea
@@ -267,7 +247,7 @@ export function MobileComposerDock({
             rows={1}
             className="m-textarea"
             placeholder={
-              hasPendingConfirm ? '请先处理上方写操作确认卡片…' : '输入指令或上传文件…'
+              hasPendingConfirm ? '请先处理上方写操作确认卡片…' : '发消息...'
             }
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -288,7 +268,7 @@ export function MobileComposerDock({
               aria-label="停止生成"
               onClick={stopStreaming}
             >
-              <Square size={14} fill="currentColor" strokeWidth={0} />
+              <Square size={13} fill="currentColor" strokeWidth={0} />
             </button>
           ) : (
             <button
@@ -303,120 +283,6 @@ export function MobileComposerDock({
           )}
         </div>
       </div>
-
-      {/* Mobile Model Picker Bottom Sheet */}
-      {modelSheetOpen && (
-        <div
-          className="sheet-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="选择对话模型"
-          onClick={() => setModelSheetOpen(false)}
-        >
-          <div
-            className="bottom-sheet glass-popover anim-sheet m-picker-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sheet-handle" />
-            <div className="sheet-header">
-              <div>
-                <div className="m-sheet-title">选择对话模型</div>
-                <div className="m-sheet-sub">仅展示后台已启用的模型</div>
-              </div>
-              <button
-                type="button"
-                className="m-icon-btn"
-                aria-label="关闭模型选择"
-                onClick={() => setModelSheetOpen(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="m-sheet-scroll">
-              {groupedModels.map(([providerLabel, list]) => (
-                <div key={providerLabel} className="m-model-group">
-                  <div className="m-model-group-label">{providerLabel}</div>
-                  {list.map((option) => {
-                    const isSelected = option.key === selectedModel?.key;
-                    return (
-                      <button
-                        key={option.key}
-                        type="button"
-                        className={`m-model-option${isSelected ? ' is-selected' : ''}`}
-                        onClick={() => {
-                          setSelectedModelKey(option.key);
-                          setModelSheetOpen(false);
-                        }}
-                      >
-                        <span className="m-model-option-main">
-                          <span className="m-model-option-name">{option.label}</span>
-                          {option.isDefault && <span className="model-default-tag">默认</span>}
-                        </span>
-                        {isSelected && <Check size={16} strokeWidth={2.3} />}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile All Shortcuts Bottom Sheet */}
-      {shortcutsSheetOpen && (
-        <div
-          className="sheet-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="全部快捷指令"
-          onClick={() => setShortcutsSheetOpen(false)}
-        >
-          <div
-            className="bottom-sheet glass-popover anim-sheet m-picker-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sheet-handle" />
-            <div className="sheet-header">
-              <div>
-                <div className="m-sheet-title">全部快捷指令</div>
-                <div className="m-sheet-sub">读操作与上传卡片免模型 Key 直出</div>
-              </div>
-              <button
-                type="button"
-                className="m-icon-btn"
-                aria-label="关闭快捷指令"
-                onClick={() => setShortcutsSheetOpen(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="m-sheet-scroll">
-              <div className="m-sheet-list">
-                {shortcuts.map((sc) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    className="m-sheet-row"
-                    disabled={shortcutDisabled}
-                    onClick={() => {
-                      setShortcutsSheetOpen(false);
-                      void runShortcut(sc);
-                    }}
-                  >
-                    <div className="m-sheet-row-body">
-                      <div className="m-sheet-row-label">{sc.label}</div>
-                      <div className="m-sheet-row-desc">{sc.description}</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 }
