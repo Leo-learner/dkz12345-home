@@ -207,7 +207,7 @@ export class AdminConfigStore {
     return {
       version: 1,
       defaultModelKey: 'deepseek:deepseek-chat',
-      reasoningEffort: 'medium',
+      reasoningEffort: 'off',
       contextMode: 'rolling',
       compactionThreshold: '8k',
       providers: {},

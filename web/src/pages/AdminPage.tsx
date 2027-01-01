@@ -276,7 +276,7 @@ export default function AdminPage({ onBackToWorkspace }: { onBackToWorkspace: ()
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [defaultModelKey, setDefaultModelKey] = useState('');
-  const [reasoningEffort, setReasoningEffort] = useState<ReasoningEffort>('medium');
+  const [reasoningEffort, setReasoningEffort] = useState<ReasoningEffort>('off');
   const [contextMode, setContextMode] = useState<ContextMode>('rolling');
   const [compactionThreshold, setCompactionThreshold] = useState<CompactionThresholdId>('8k');
   const [savingGlobal, setSavingGlobal] = useState(false);

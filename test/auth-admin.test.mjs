@@ -108,12 +108,13 @@ test('dkz-auth SSO verification, CSRF guard, and admin/frontend strict isolation
     assert.equal(noKeyChat.status, 422);
     assert.equal((await noKeyChat.json()).error.code, 'NO_MODEL_AVAILABLE');
 
-    // 6. Admin config shows all 8 preset providers, default rolling contextMode and default 8k threshold
+    // 6. Admin config shows all 8 preset providers, default off reasoningEffort, rolling contextMode and 8k threshold
     const adminRes = await (
       await fetch(`${srv.baseUrl}/api/admin/config`, { headers: { Authorization: `Bearer ${ownerToken}` } })
     ).json();
     assert.equal(adminRes.ok, true);
     assert.equal(adminRes.data.defaultModelKey, 'deepseek:deepseek-chat');
+    assert.equal(adminRes.data.reasoningEffort, 'off');
     assert.equal(adminRes.data.contextMode, 'rolling');
     assert.deepEqual(
       adminRes.data.contextModeOptions.map((o) => o.id),

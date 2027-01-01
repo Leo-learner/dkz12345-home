@@ -458,7 +458,7 @@
   "ok": true,
   "data": {
     "defaultModelKey": "deepseek:deepseek-chat",
-    "reasoningEffort": "medium",
+    "reasoningEffort": "off",
     "contextMode": "rolling",
     "contextModeOptions": [
       {
@@ -514,7 +514,7 @@
 ```json
 {
   "defaultModelKey": "deepseek:deepseek-chat",
-  "reasoningEffort": "medium",
+  "reasoningEffort": "off",
   "contextMode": "compaction",
   "compactionThreshold": "16k"
 }
