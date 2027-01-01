@@ -6,12 +6,14 @@ import {
   LogOut,
   RotateCcw,
   Settings,
+  Smartphone,
   User,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
+import { switchSiteVariant } from '../../utils/deviceVariant';
 import { SiteIcon } from '../common/SiteIcon';
 
 export function FloatingHeader({
@@ -194,6 +196,18 @@ export function FloatingHeader({
                       <div className="account-name">{user.name || user.username}</div>
                       {user.email && <div className="account-email">{user.email}</div>}
                     </div>
+                    <button
+                      type="button"
+                      className="account-menu-item"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        switchSiteVariant('mobile');
+                      }}
+                    >
+                      <Smartphone size={14} strokeWidth={1.8} />
+                      <span>切换到移动专版</span>
+                    </button>
                     {authUrls?.account && (
                       <a
                         href={authUrls.account}
