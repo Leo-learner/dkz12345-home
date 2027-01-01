@@ -111,6 +111,10 @@ export async function* streamOpenAiCompatible(
     headers['HTTP-Referer'] = 'https://dkz12345.com';
     headers['X-Title'] = 'dkz12345 Portal';
   }
+  if (runtime.providerId === 'opencode') {
+    headers['User-Agent'] = 'dkz12345-home/2.0.0';
+    headers['x-opencode-session'] = req.sessionId || 'dkz12345-home-default';
+  }
 
   let useReasoning = shouldIncludeReasoningEffort(runtime.providerId, runtime.modelId, runtime.reasoningEffort);
   let useStreamOpts = true;

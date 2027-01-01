@@ -55,6 +55,7 @@ export interface LlmStreamRequest {
   tools: LlmToolDefinition[];
   maxTokens?: number;
   signal?: AbortSignal;
+  sessionId?: string;
 }
 
 export interface LlmClient {

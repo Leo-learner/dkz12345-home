@@ -419,6 +419,7 @@ export class ChatOrchestrator {
         messages: session.llmMessages,
         tools: llmTools,
         signal,
+        sessionId: session.sessionId,
       })) {
         if (chunk.type === 'reasoning_delta') {
           stepReasoning += chunk.delta;
