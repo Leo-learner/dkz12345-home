@@ -91,12 +91,11 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     id: 'opencode',
     label: 'OpenCode',
     protocol: 'openai',
-    defaultBaseUrl: 'https://opencode.ai/zen/v1',
+    defaultBaseUrl: 'https://opencode.ai/inference/go/openai/v1',
     isCustom: false,
     defaultModels: [
-      { id: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5 (OpenCode)' },
-      { id: 'gpt-5', label: 'GPT-5 (OpenCode)' },
-      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (OpenCode)' },
+      { id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash 1214 (OpenCode Go)' },
+      { id: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro (OpenCode Go)' },
     ],
   },
   {

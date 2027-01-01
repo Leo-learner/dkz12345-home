@@ -36,11 +36,11 @@ const batchConfirmationSchema = z
   })
   .strict();
 
-function createLazySseWriter(req: Request, res: Response) {
+function createLazySseWriter(_req: Request, res: Response) {
   let started = false;
   const controller = new AbortController();
 
-  req.on('close', () => {
+  res.on('close', () => {
     if (!res.writableEnded) {
       controller.abort();
     }
